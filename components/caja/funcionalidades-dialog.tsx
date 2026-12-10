@@ -29,6 +29,11 @@ const FUNCIONALIDADES = [
       "Ingresos, Egresos, Balance (siempre calculado, nunca guardado) y Promedio diario (ingresos del período dividido los días que tuvieron alguna venta), un gráfico de ingresos por día, el día con más y con menos ingresos, y un resumen de ingresos por turno. Todo se puede filtrar por período (Hoy, Ayer, Últimos 7/30 días, Este mes, Mes anterior o un rango a elección), local, turno y tipo.",
   },
   {
+    titulo: "Comparar meses",
+    descripcion:
+      "Solo administradores, desde el botón del Resumen. Elegí de 2 a 4 meses y vas a ver ingresos, egresos, balance, promedios, las 4 semanas, el mejor día y el más bajo, con el % de diferencia contra el mes anterior de la lista. Si incluís el mes en curso se marca como tal y podés comparar los mismos días de cada mes.",
+  },
+  {
     titulo: "Etiquetas",
     descripcion:
       "Clasifican los movimientos (ej. \"Venta del Día\", \"Pago Internet\", \"Compra Mercadería\"). Las administra solo un Administrador o Super Administrador. Una etiqueta ya usada en algún movimiento no se puede borrar ni cambiar de tipo (Ingreso/Egreso) -- se desactiva en su lugar, y sigue apareciendo en los movimientos históricos.",

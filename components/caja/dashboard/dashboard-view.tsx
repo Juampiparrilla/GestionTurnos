@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, HandCoins, List, Tag, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown, ChevronUp, Columns3, HandCoins, List, Tag, X } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -207,6 +208,14 @@ export function DashboardView({
           </div>
         )}
       </div>
+
+      {isAdmin && (
+        <Link href="/caja/comparar" className={cn(buttonVariants({ variant: "outline" }), "w-full gap-2")}>
+          <Columns3 className="size-4" aria-hidden="true" />
+          Comparar meses
+          <LinkPendingSpinner />
+        </Link>
+      )}
 
       <div className="flex gap-2">
       <Button

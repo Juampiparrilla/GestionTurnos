@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, HandCoins, Home, List, Tags } from "lucide-react";
+import { ArrowLeft, Columns3, HandCoins, Home, List, Tags } from "lucide-react";
 import { LinkPendingSpinner } from "@/components/link-pending-spinner";
 import {
   DropdownMenu,
@@ -21,6 +21,7 @@ export function MenuSecciones({ isAdmin }: { isAdmin: boolean }) {
       ? [
           { href: "/caja/etiquetas", label: "Etiquetas", icon: Tags },
           { href: "/caja/deudas", label: "Deudas", icon: HandCoins },
+          { href: "/caja/comparar", label: "Comparar meses", icon: Columns3 },
         ]
       : []),
   ];

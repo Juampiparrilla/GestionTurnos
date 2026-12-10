@@ -20,13 +20,11 @@ export type DiaDestacado = { fecha: string; monto: number };
 export type ResumenMes = {
   mes: MesElegido;
   enCurso: boolean;
-  // Último día del mes que entra en las cuentas.
+  // Último día del mes que entra en las cuentas (hoy, si el mes está en curso).
   diaCorte: number;
   ingresos: number;
-  egresos: number;
-  balance: number;
   promedioDiario: number | null;
-  // null = la semana todavía no llegó (o quedó fuera del corte).
+  // null = la semana todavía no llegó.
   semanas: { numero: number; ingresos: number | null; promedio: number | null }[];
   mejorDia: DiaDestacado | null;
   peorDia: DiaDestacado | null;
@@ -42,29 +40,24 @@ export function promedioPorDiaConVentas(porDia: number[]) {
 export function resumirMes(
   movimientos: Movimiento[],
   mes: MesElegido,
-  { hoy, hastaDia }: { hoy: string; hastaDia?: number },
+  hoy: string,
 ): ResumenMes {
   const { desde, hasta } = rangoDeMes(mes);
   const prefijo = desde.slice(0, 7);
   const ultimoDia = Number(hasta.slice(8, 10));
   const enCurso = hoy.slice(0, 7) === prefijo;
   const diaHoy = Number(hoy.slice(8, 10));
-  const diaCorte = Math.min(ultimoDia, hastaDia ?? (enCurso ? diaHoy : ultimoDia));
+  const diaCorte = enCurso ? diaHoy : ultimoDia;
 
   let ingresos = 0;
-  let egresos = 0;
   const porDia = new Map<number, number>();
 
   for (const m of movimientos) {
-    if (m.estado !== "activo" || !m.fecha.startsWith(prefijo)) continue;
+    if (m.estado !== "activo" || m.tipo !== "ingreso" || !m.fecha.startsWith(prefijo)) continue;
     const dia = Number(m.fecha.slice(8, 10));
     if (dia > diaCorte) continue;
-    if (m.tipo === "ingreso") {
-      ingresos += m.monto;
-      porDia.set(dia, (porDia.get(dia) ?? 0) + m.monto);
-    } else {
-      egresos += m.monto;
-    }
+    ingresos += m.monto;
+    porDia.set(dia, (porDia.get(dia) ?? 0) + m.monto);
   }
 
   const semanas = semanasDelMes(mes).map(({ numero, diaInicio, diaFin }) => {
@@ -92,8 +85,6 @@ export function resumirMes(
     enCurso,
     diaCorte,
     ingresos,
-    egresos,
-    balance: ingresos - egresos,
     promedioDiario: promedioPorDiaConVentas(dias.map(([, monto]) => monto)),
     semanas,
     mejorDia: mejor && aDestacado(mejor),

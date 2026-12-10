@@ -10,7 +10,7 @@ type Seccion = { titulo: string; metricas: Metrica[] };
 
 const monto = (valor: number | null) => (valor === null ? "—" : formatMonto(Math.round(valor)));
 
-function Variacion({ valor, subeEsBueno = true }: { valor: number | null; subeEsBueno?: boolean }) {
+function Variacion({ valor }: { valor: number | null }) {
   if (valor === null || Math.round(valor) === 0) return null;
   const sube = valor > 0;
   const Icono = sube ? ArrowUp : ArrowDown;
@@ -18,7 +18,7 @@ function Variacion({ valor, subeEsBueno = true }: { valor: number | null; subeEs
     <span
       className={cn(
         "flex items-center justify-end gap-0.5 text-xs",
-        sube === subeEsBueno ? "text-emerald-600" : "text-rose-600",
+        sube ? "text-emerald-600" : "text-rose-600",
       )}
     >
       <Icono className="size-3" aria-hidden="true" />
@@ -38,40 +38,19 @@ function Dia({ dia }: { dia: DiaDestacado | null }) {
   );
 }
 
-function secciones(resumenes: ResumenMes[], mismosDias: boolean): Seccion[] {
-  // Un total de un mes a medias contra uno completo da un % engañoso: solo se
-  // muestra si se comparan los mismos días. El promedio diario sí es comparable.
-  const total = (
-    campo: "ingresos" | "egresos" | "balance",
-    className: string,
-    subeEsBueno = true,
-  ): Metrica["celda"] => {
-    return function Celda(r, i) {
-      const parcial = r.enCurso && !mismosDias;
-      return (
-        <>
-          <span className={className}>{monto(r[campo])}</span>
-          {i > 0 && !parcial && (
-            <Variacion valor={variacion(r[campo], resumenes[i - 1][campo])} subeEsBueno={subeEsBueno} />
-          )}
-        </>
-      );
-    };
-  };
-
+function secciones(resumenes: ResumenMes[]): Seccion[] {
   return [
-    { titulo: "Total ingresos", metricas: [{ label: "Total ingresos", celda: total("ingresos", "text-emerald-600") }] },
-    { titulo: "Total egresos", metricas: [{ label: "Total egresos", celda: total("egresos", "text-rose-600", false) }] },
-    { titulo: "Balance", metricas: [{ label: "Balance", celda: total("balance", "") }] },
     {
-      titulo: "Promedio diario",
+      titulo: "Total ingresos",
       metricas: [
         {
-          label: "Promedio diario",
+          label: "Total ingresos",
+          // El total de un mes a medias contra uno completo da un % engañoso:
+          // el mes en curso no lo muestra (el promedio diario sí es comparable).
           celda: (r, i) => (
             <>
-              {monto(r.promedioDiario)}
-              {i > 0 && <Variacion valor={variacion(r.promedioDiario, resumenes[i - 1].promedioDiario)} />}
+              <span className="text-emerald-600">{monto(r.ingresos)}</span>
+              {i > 0 && !r.enCurso && <Variacion valor={variacion(r.ingresos, resumenes[i - 1].ingresos)} />}
             </>
           ),
         },
@@ -86,16 +65,30 @@ function secciones(resumenes: ResumenMes[], mismosDias: boolean): Seccion[] {
     })),
     { titulo: "Mejor día", metricas: [{ label: "Mejor día", celda: (r) => <Dia dia={r.mejorDia} /> }] },
     { titulo: "Día más bajo", metricas: [{ label: "Día más bajo", celda: (r) => <Dia dia={r.peorDia} /> }] },
+    {
+      titulo: "Promedio diario",
+      metricas: [
+        {
+          label: "Promedio diario",
+          celda: (r, i) => (
+            <>
+              {monto(r.promedioDiario)}
+              {i > 0 && <Variacion valor={variacion(r.promedioDiario, resumenes[i - 1].promedioDiario)} />}
+            </>
+          ),
+        },
+      ],
+    },
   ];
 }
 
 const clave = (r: ResumenMes) => `${r.mes.year}-${r.mes.month}`;
 
 // La misma información en dos formas: tabla con un mes por columna en la compu,
-// y en el celular una tarjeta por dato con los meses uno debajo del otro (4
+// y en el celular una tarjeta por dato con los meses uno debajo del otro (varias
 // columnas de importes no entran sin deslizar de costado).
-export function TablaComparacion({ resumenes, mismosDias }: { resumenes: ResumenMes[]; mismosDias: boolean }) {
-  const filas = secciones(resumenes, mismosDias);
+export function TablaComparacion({ resumenes }: { resumenes: ResumenMes[] }) {
+  const filas = secciones(resumenes);
 
   return (
     <>
@@ -105,8 +98,9 @@ export function TablaComparacion({ resumenes, mismosDias }: { resumenes: Resumen
             <tr className="border-b">
               <th className="p-3" />
               {resumenes.map((r) => (
-                <th key={clave(r)} scope="col" className="p-3 text-right font-semibold">
-                  {MESES[r.mes.month - 1]} {r.mes.year}
+                <th key={clave(r)} scope="col" className="px-2 py-3 text-right align-top font-semibold">
+                  {MESES[r.mes.month - 1]}
+                  <span className="block text-xs font-normal text-muted-foreground">{r.mes.year}</span>
                   {r.enCurso && <span className="block text-xs font-medium text-amber-600">En curso</span>}
                 </th>
               ))}
@@ -130,7 +124,7 @@ export function TablaComparacion({ resumenes, mismosDias }: { resumenes: Resumen
                     {metrica.label}
                   </th>
                   {resumenes.map((r, i) => (
-                    <td key={clave(r)} className="px-3 py-2 text-right align-top font-medium">
+                    <td key={clave(r)} className="px-2 py-2 text-right align-top font-medium whitespace-nowrap">
                       {metrica.celda(r, i)}
                     </td>
                   ))}

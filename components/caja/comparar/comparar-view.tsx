@@ -14,9 +14,9 @@ import { formatDateOnly } from "@/lib/format-date";
 import type { CajaMovimiento } from "@/types/caja";
 import { TablaComparacion } from "./tabla-comparacion";
 
-const MAX_MESES = 4;
+const MAX_MESES = 5;
 const DESCRIPCION =
-  "Elegí de 2 a 4 meses para verlos uno al lado del otro. Los promedios se calculan sobre los días que tuvieron ventas y el % compara cada mes con el anterior de la lista.";
+  "Elegí de 2 a 5 meses para verlos uno al lado del otro. Los promedios se calculan sobre los días que tuvieron ventas y el % compara cada mes con el anterior de la lista.";
 
 const clave = (mes: MesElegido) => `${mes.year}-${String(mes.month).padStart(2, "0")}`;
 const nombre = (mes: MesElegido) => `${MESES[mes.month - 1]} ${mes.year}`;
@@ -37,7 +37,6 @@ function ultimosMeses(hoy: string, cantidad: number): MesElegido[] {
 export function CompararView() {
   const [hoy, setHoy] = useState<string | null>(null);
   const [elegidos, setElegidos] = useState<string[]>([]);
-  const [mismosDias, setMismosDias] = useState(false);
   const [datos, setDatos] = useState<Record<string, CajaMovimiento[]>>({});
   const [recarga, setRecarga] = useState(0);
 
@@ -78,14 +77,12 @@ export function CompararView() {
 
   const mesActual = hoy?.slice(0, 7);
   const incluyeActual = mesActual !== undefined && elegidos.includes(mesActual);
-  const cortar = mismosDias && incluyeActual;
   const cargando = !hoy || elegidos.some((key) => !datos[key]);
 
   const resumenes = useMemo(() => {
     if (!hoy || elegidos.some((key) => !datos[key])) return [];
-    const hastaDia = cortar ? Number(hoy.slice(8, 10)) : undefined;
-    return elegidos.map((key) => resumirMes(datos[key], mesDeClave(key), { hoy, hastaDia }));
-  }, [hoy, elegidos, datos, cortar]);
+    return elegidos.map((key) => resumirMes(datos[key], mesDeClave(key), hoy));
+  }, [hoy, elegidos, datos]);
 
   const disponibles = hoy ? ultimosMeses(hoy, 24).filter((m) => !elegidos.includes(clave(m))) : [];
   const lleno = elegidos.length >= MAX_MESES;
@@ -135,21 +132,10 @@ export function CompararView() {
       </div>
 
       {hoy && incluyeActual && (
-        <div className="rounded-lg border bg-muted/40 p-3 text-sm">
-          <p>
-            <span className="font-medium">{nombre(mesDeClave(hoy.slice(0, 7)))} está en curso:</span> datos hasta el{" "}
-            {formatDateOnly(hoy)}.
-          </p>
-          <label className="mt-2 flex min-h-10 items-center gap-2">
-            <input
-              type="checkbox"
-              checked={mismosDias}
-              onChange={(e) => setMismosDias(e.target.checked)}
-              className="size-4 accent-primary"
-            />
-            Comparar los mismos días (del 1 al {Number(hoy.slice(8, 10))} de cada mes)
-          </label>
-        </div>
+        <p className="rounded-lg border bg-muted/40 p-3 text-sm">
+          <span className="font-medium">{nombre(mesDeClave(hoy.slice(0, 7)))} está en curso:</span> datos hasta el{" "}
+          {formatDateOnly(hoy)}.
+        </p>
       )}
 
       {cargando ? (
@@ -157,7 +143,7 @@ export function CompararView() {
       ) : elegidos.length < 2 ? (
         <EmptyState icon={Columns3}>Elegí al menos 2 meses para comparar.</EmptyState>
       ) : (
-        <TablaComparacion resumenes={resumenes} mismosDias={cortar} />
+        <TablaComparacion resumenes={resumenes} />
       )}
     </div>
   );

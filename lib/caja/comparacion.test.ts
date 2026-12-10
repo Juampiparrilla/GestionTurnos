@@ -30,39 +30,34 @@ describe("resumirMes", () => {
     mov("2026-10-31", "ingreso", 7777),
   ];
 
-  it("totales: ignora anulados y movimientos de otros meses", () => {
-    const r = resumirMes(movimientos, NOVIEMBRE, { hoy: HOY });
-    expect(r).toMatchObject({ ingresos: 900, egresos: 200, balance: 700, enCurso: false, diaCorte: 30 });
+  it("total: suma solo ingresos, sin anulados ni otros meses", () => {
+    const r = resumirMes(movimientos, NOVIEMBRE, HOY);
+    expect(r).toMatchObject({ ingresos: 900, enCurso: false, diaCorte: 30 });
   });
 
   it("promedios: divide por los días con ventas, no por los días del período", () => {
-    const r = resumirMes(movimientos, NOVIEMBRE, { hoy: HOY });
+    const r = resumirMes(movimientos, NOVIEMBRE, HOY);
     expect(r.promedioDiario).toBe(300);
     expect(r.semanas[0]).toEqual({ numero: 1, ingresos: 600, promedio: 300 });
     expect(r.semanas[1]).toEqual({ numero: 2, ingresos: 0, promedio: null });
   });
 
   it("mejor y peor día suman todo lo del día", () => {
-    const r = resumirMes(movimientos, NOVIEMBRE, { hoy: HOY });
+    const r = resumirMes(movimientos, NOVIEMBRE, HOY);
     expect(r.mejorDia).toEqual({ fecha: "2026-11-03", monto: 450 });
     expect(r.peorDia).toEqual({ fecha: "2026-11-02", monto: 150 });
   });
 
   it("mes en curso: corta en hoy y las semanas que no llegaron quedan vacías", () => {
-    const r = resumirMes([mov("2026-12-01", "ingreso", 500), mov("2026-12-10", "ingreso", 20)], DICIEMBRE, { hoy: HOY });
+    const r = resumirMes([mov("2026-12-01", "ingreso", 500), mov("2026-12-10", "ingreso", 20)], DICIEMBRE, HOY);
     expect(r).toMatchObject({ enCurso: true, diaCorte: 10, ingresos: 520 });
     expect(r.semanas[2]).toEqual({ numero: 3, ingresos: null, promedio: null });
     // el día de hoy no cuenta como el más bajo
     expect(r.peorDia).toEqual({ fecha: "2026-12-01", monto: 500 });
   });
 
-  it("mismos días: corta un mes cerrado en el día indicado", () => {
-    const r = resumirMes(movimientos, NOVIEMBRE, { hoy: HOY, hastaDia: 10 });
-    expect(r).toMatchObject({ diaCorte: 10, ingresos: 600 });
-  });
-
   it("mes sin movimientos", () => {
-    const r = resumirMes([], NOVIEMBRE, { hoy: HOY });
+    const r = resumirMes([], NOVIEMBRE, HOY);
     expect(r).toMatchObject({ ingresos: 0, promedioDiario: null, mejorDia: null, peorDia: null });
   });
 });

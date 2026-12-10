@@ -23,6 +23,9 @@ const simple = (titulo: string, celda: Metrica["celda"]): Seccion => ({ titulo, 
 
 const SECCIONES: Seccion[] = [
   simple("Total ingresos", (r) => <span className="text-emerald-600">{monto(r.ingresos)}</span>),
+  simple("Promedio diario", (r) => monto(r.promedioDiario)),
+  simple("Mejor venta", (r) => <Dia dia={r.mejorDia} />),
+  simple("Venta más baja", (r) => <Dia dia={r.peorDia} />),
   ...[0, 1, 2, 3].map((s) => ({
     titulo: `Semana ${s + 1}`,
     metricas: [
@@ -30,9 +33,6 @@ const SECCIONES: Seccion[] = [
       { label: "Promedio", celda: (r: ResumenMes) => monto(r.semanas[s].promedio) },
     ],
   })),
-  simple("Mejor día", (r) => <Dia dia={r.mejorDia} />),
-  simple("Día más bajo", (r) => <Dia dia={r.peorDia} />),
-  simple("Promedio diario", (r) => monto(r.promedioDiario)),
 ];
 
 const clave = (r: ResumenMes) => `${r.mes.year}-${r.mes.month}`;

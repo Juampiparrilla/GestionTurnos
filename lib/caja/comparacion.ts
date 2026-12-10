@@ -91,9 +91,3 @@ export function resumirMes(
     peorDia: peor && aDestacado(peor),
   };
 }
-
-// Diferencia porcentual contra el valor anterior; null si no hay con qué comparar.
-export function variacion(actual: number | null, anterior: number | null) {
-  if (actual === null || anterior === null || anterior === 0) return null;
-  return ((actual - anterior) / Math.abs(anterior)) * 100;
-}

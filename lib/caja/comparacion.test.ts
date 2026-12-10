@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resumirMes, semanasDelMes, variacion } from "@/lib/caja/comparacion";
+import { resumirMes, semanasDelMes } from "@/lib/caja/comparacion";
 
 const mov = (fecha: string, tipo: "ingreso" | "egreso", monto: number, estado: "activo" | "anulado" = "activo") => ({
   fecha,
@@ -59,15 +59,5 @@ describe("resumirMes", () => {
   it("mes sin movimientos", () => {
     const r = resumirMes([], NOVIEMBRE, HOY);
     expect(r).toMatchObject({ ingresos: 0, promedioDiario: null, mejorDia: null, peorDia: null });
-  });
-});
-
-describe("variacion", () => {
-  it("calcula el porcentaje y devuelve null sin base", () => {
-    expect(variacion(110, 100)).toBeCloseTo(10);
-    expect(variacion(50, 100)).toBe(-50);
-    expect(variacion(100, -100)).toBe(200);
-    expect(variacion(100, 0)).toBeNull();
-    expect(variacion(null, 100)).toBeNull();
   });
 });

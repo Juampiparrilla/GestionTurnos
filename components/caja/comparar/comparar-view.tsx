@@ -16,7 +16,7 @@ import { TablaComparacion } from "./tabla-comparacion";
 
 const MAX_MESES = 5;
 const DESCRIPCION =
-  "Elegí de 2 a 5 meses para verlos uno al lado del otro. Los promedios se calculan sobre los días que tuvieron ventas y el % compara cada mes con el anterior de la lista.";
+  "Elegí de 2 a 5 meses para verlos uno al lado del otro. Los promedios se calculan sobre los días que tuvieron ventas.";
 
 const clave = (mes: MesElegido) => `${mes.year}-${String(mes.month).padStart(2, "0")}`;
 const nombre = (mes: MesElegido) => `${MESES[mes.month - 1]} ${mes.year}`;

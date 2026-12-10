@@ -31,7 +31,7 @@ const FUNCIONALIDADES = [
   {
     titulo: "Comparar meses",
     descripcion:
-      "Solo administradores, desde el botón del Resumen. Elegí de 2 a 5 meses y vas a ver el total de ingresos, las 4 semanas, el mejor día, el más bajo y el promedio diario, con el % de diferencia contra el mes anterior de la lista. Si incluís el mes en curso se marca como tal.",
+      "Solo administradores, desde el botón del Resumen. Elegí de 2 a 5 meses y vas a ver el total de ingresos, las 4 semanas, el mejor día, el más bajo y el promedio diario. Si incluís el mes en curso se marca como tal.",
   },
   {
     titulo: "Etiquetas",

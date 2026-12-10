@@ -1,7 +1,6 @@
-import type { DiaDestacado, ResumenMes } from "@/lib/caja/comparacion";
+import type { ResumenMes } from "@/lib/caja/comparacion";
 import { formatMonto } from "@/lib/caja/formato-moneda";
 import { MESES } from "@/lib/caja/periodos";
-import { formatDateOnly } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 
 type Metrica = { label: string; celda: (r: ResumenMes) => React.ReactNode };
@@ -9,23 +8,13 @@ type Seccion = { titulo: string; metricas: Metrica[] };
 
 const monto = (valor: number | null) => (valor === null ? "—" : formatMonto(Math.round(valor)));
 
-function Dia({ dia }: { dia: DiaDestacado | null }) {
-  if (!dia) return <>—</>;
-  return (
-    <>
-      {monto(dia.monto)}
-      <span className="block text-xs font-normal text-muted-foreground">{formatDateOnly(dia.fecha).slice(0, 5)}</span>
-    </>
-  );
-}
-
 const simple = (titulo: string, celda: Metrica["celda"]): Seccion => ({ titulo, metricas: [{ label: titulo, celda }] });
 
 const SECCIONES: Seccion[] = [
   simple("Total ingresos", (r) => <span className="text-emerald-600">{monto(r.ingresos)}</span>),
   simple("Promedio diario", (r) => monto(r.promedioDiario)),
-  simple("Mejor venta", (r) => <Dia dia={r.mejorDia} />),
-  simple("Venta más baja", (r) => <Dia dia={r.peorDia} />),
+  simple("Mejor venta", (r) => monto(r.mejorDia?.monto ?? null)),
+  simple("Venta más baja", (r) => monto(r.peorDia?.monto ?? null)),
   ...[0, 1, 2, 3].map((s) => ({
     titulo: `Semana ${s + 1}`,
     metricas: [

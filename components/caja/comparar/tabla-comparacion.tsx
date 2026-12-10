@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { ResumenMes } from "@/lib/caja/comparacion";
 import { formatMonto } from "@/lib/caja/formato-moneda";
 import { MESES } from "@/lib/caja/periodos";
@@ -47,7 +48,15 @@ export function TablaComparacion({ resumenes }: { resumenes: ResumenMes[] }) {
             </tr>
           </thead>
           {SECCIONES.map((seccion) => (
-            <tbody key={seccion.titulo} className="border-b last:border-b-0">
+            <Fragment key={seccion.titulo}>
+            {seccion.titulo === "Semana 1" && (
+              <tbody aria-hidden="true" className="border-b">
+                <tr>
+                  <td colSpan={resumenes.length + 1} className="h-8" />
+                </tr>
+              </tbody>
+            )}
+            <tbody className="border-b last:border-b-0">
               {seccion.metricas.length > 1 && (
                 <tr className="bg-zinc-200">
                   <th colSpan={resumenes.length + 1} scope="colgroup" className="px-3 py-1.5 text-left font-semibold">
@@ -71,6 +80,7 @@ export function TablaComparacion({ resumenes }: { resumenes: ResumenMes[] }) {
                 </tr>
               ))}
             </tbody>
+            </Fragment>
           ))}
         </table>
       </div>
@@ -80,7 +90,13 @@ export function TablaComparacion({ resumenes }: { resumenes: ResumenMes[] }) {
           const esSemana = seccion.metricas.length > 1;
           const columnas = { gridTemplateColumns: `minmax(0, 1fr) repeat(${seccion.metricas.length}, auto)` };
           return (
-            <section key={seccion.titulo} className="overflow-hidden rounded-lg border bg-card shadow-sm">
+            <section
+              key={seccion.titulo}
+              className={cn(
+                "overflow-hidden rounded-lg border bg-card shadow-sm",
+                seccion.titulo === "Semana 1" && "mt-8",
+              )}
+            >
               <h2 className={cn("px-3 pt-3 text-sm font-semibold", esSemana && "bg-muted pb-2")}>{seccion.titulo}</h2>
               <div className="px-3 pb-3">
                 {esSemana && (
